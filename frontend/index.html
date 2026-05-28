@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能魔镜 - 虚拟试衣系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div id="app">
+    <video id="video" class="hidden" playsinline autoplay muted></video>
+    <canvas id="pose-canvas" class="pose-canvas"></canvas>
+    <div id="three-container" class="three-container"></div>
+    
+    <div class="scanline"></div>
+    
+    <div class="left-panel glass-panel">
+      <h1 class="title">智能魔镜</h1>
+      <div class="control-buttons">
+        <button id="btn-start" class="control-btn active" title="开启摄像头">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>开启</span>
+        </button>
+        <button id="btn-capture" class="control-btn" title="拍照保存">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>拍照</span>
+        </button>
+        <button id="btn-reset" class="control-btn" title="重置姿态">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>重置</span>
+        </button>
+        <button id="btn-fullscreen" class="control-btn" title="全屏模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+          <span>全屏</span>
+        </button>
+      </div>
+      
+      <div class="size-selector">
+        <label class="section-label">尺码</label>
+        <div class="size-buttons">
+          <button class="size-btn" data-size="S">S</button>
+          <button class="size-btn active" data-size="M">M</button>
+          <button class="size-btn" data-size="L">L</button>
+          <button class="size-btn" data-size="XL">XL</button>
+        </div>
+      </div>
+      
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="status-dot" id="camera-status"></span>
+          <span class="status-text">摄像头</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot" id="pose-status"></span>
+          <span class="status-text">姿态检测</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot" id="backend-status"></span>
+          <span class="status-text">后端连接</span>
+        </div>
+        <div class="fps-display">
+          <span id="fps-value">0</span> FPS
+        </div>
+      </div>
+    </div>
+    
+    <div class="right-panel glass-panel">
+      <div class="panel-header">
+        <h2>服装选择</h2>
+        <button id="toggle-panel" class="toggle-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="category-tabs">
+        <button class="category-tab active" data-category="tops">上装</button>
+        <button class="category-tab" data-category="bottoms">下装</button>
+        <button class="category-tab" data-category="dresses">连衣裙</button>
+        <button class="category-tab" data-category="outerwear">外套</button>
+      </div>
+      
+      <div class="clothing-grid" id="clothing-grid">
+      </div>
+    </div>
+    
+    <div class="bottom-panel glass-panel">
+      <div class="measurement-display">
+        <div class="measurement-item">
+          <span class="measurement-label">肩宽</span>
+          <span class="measurement-value" id="shoulder-width">--</span>
+        </div>
+        <div class="measurement-item">
+          <span class="measurement-label">胸围</span>
+          <span class="measurement-value" id="chest-size">--</span>
+        </div>
+        <div class="measurement-item">
+          <span class="measurement-label">腰围</span>
+          <span class="measurement-value" id="waist-size">--</span>
+        </div>
+        <div class="measurement-item">
+          <span class="measurement-label">臀围</span>
+          <span class="measurement-value" id="hip-size">--</span>
+        </div>
+        <div class="measurement-item">
+          <span class="measurement-label">臂长</span>
+          <span class="measurement-value" id="arm-length">--</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="fit-warning" class="fit-warning hidden">
+      <div class="fit-warning-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="fit-warning-content">
+        <div class="fit-warning-title">版型偏小警告</div>
+        <div class="fit-warning-message" id="fit-warning-message"></div>
+      </div>
+      <div class="fit-warning-suggestion">建议更换更大尺码</div>
+    </div>
+    
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p>正在启动智能魔镜系统...</p>
+      </div>
+    </div>
+    
+    <div id="photo-modal" class="modal hidden">
+      <div class="modal-content glass-panel">
+        <h3>试衣效果</h3>
+        <canvas id="photo-canvas"></canvas>
+        <div class="modal-buttons">
+          <button id="btn-download" class="modal-btn primary">下载图片</button>
+          <button id="btn-share" class="modal-btn">分享二维码</button>
+          <button id="btn-close-modal" class="modal-btn secondary">关闭</button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="qr-modal" class="modal hidden">
+      <div class="modal-content glass-panel qr-content">
+        <h3>扫码获取试衣效果</h3>
+        <div id="qr-code" class="qr-placeholder">
+          <svg viewBox="0 0 100 100" class="qr-icon">
+            <rect x="10" y="10" width="25" height="25" fill="currentColor"/>
+            <rect x="65" y="10" width="25" height="25" fill="currentColor"/>
+            <rect x="10" y="65" width="25" height="25" fill="currentColor"/>
+            <rect x="17" y="17" width="11" height="11" fill="#0A0A0F"/>
+            <rect x="72" y="17" width="11" height="11" fill="#0A0A0F"/>
+            <rect x="17" y="72" width="11" height="11" fill="#0A0A0F"/>
+            <rect x="45" y="10" width="10" height="10" fill="currentColor"/>
+            <rect x="45" y="25" width="10" height="10" fill="currentColor"/>
+            <rect x="45" y="45" width="10" height="10" fill="currentColor"/>
+            <rect x="65" y="45" width="10" height="10" fill="currentColor"/>
+            <rect x="65" y="65" width="10" height="10" fill="currentColor"/>
+            <rect x="80" y="65" width="10" height="10" fill="currentColor"/>
+            <rect x="45" y="80" width="10" height="10" fill="currentColor"/>
+          </svg>
+        </div>
+        <button id="btn-close-qr" class="modal-btn secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+  
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
